@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TypeMaster Pro 2026 - Ultimate 14-Lang Edition</title>
+    <style>
+        :root {
+            --bg-purple: #6c5ce7;
+            --header-purple: #7d5fff;
+            --bg-gray: #f1f2f6;
+            --kb-dark: #2f3542;
+            --accent-yellow: #fdcb6e;
+            --coral-red: #ff5e57;
+            --text-editor: #d1d8e0;
+            --skin: #f3d4b7;
+            --skin-dark: #e0b894;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg-purple); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+
+        .app { width: 95vw; max-width: 1300px; height: 95vh; background: var(--bg-gray); border-radius: 30px; display: flex; flex-direction: column; box-shadow: 0 50px 100px rgba(0,0,0,0.5); position: relative; }
+        
+        /* HEADER TABS */
+        .header { background: var(--header-purple); padding: 15px 35px; display: flex; gap: 15px; align-items: center; border-radius: 30px 30px 0 0; }
+        .tab { padding: 12px 30px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; font-size: 1rem; transition: all 0.3s; }
+        .tab.active { background: white; color: var(--bg-purple); box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .tab.inactive { background: rgba(255,255,255,0.2); color: white; }
+
+        /* SETTINGS BAR */
+        .settings-bar { background: #eef2f3; padding: 15px 30px; display: flex; gap: 20px; justify-content: center; border-bottom: 2px solid #ddd; flex-wrap: wrap; }
+        .control-box { background: white; padding: 10px 18px; border-radius: 12px; border: 1px solid #dcdde1; display: flex; align-items: center; gap: 12px; font-weight: 700; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        select, input { border: none; font-family: inherit; font-weight: bold; font-size: 1rem; outline: none; background: transparent; }
+
+        /* CONTENT */
+        .main-content { flex: 1; padding: 30px; display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; }
+
+        /* LERNEN MODUS */
+        #lernen-view { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+        .big-letter { font-size: 180px; font-weight: 900; color: var(--bg-purple); margin: 0; line-height: 1; text-shadow: 5px 5px 0px rgba(0,0,0,0.05); }
+        .prog-info { font-size: 1.8rem; font-weight: 800; margin: 15px 0; color: #2d3436; }
+
+        /* TRAINING MODUS */
+        #training-view { display: none; width: 100%; max-width: 950px; }
+        .editor { 
+            background: #1e272e; color: var(--text-editor); padding: 45px; border-radius: 25px; 
+            font-family: 'Courier New', monospace; font-size: 2.4rem; line-height: 1.4; 
+            min-height: 250px; outline: none; border-bottom: 10px solid var(--accent-yellow); 
+            box-shadow: inset 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        /* HANDS & KEYBOARD AREA */
+        .interaction-area { margin-top: auto; padding-bottom: 30px; position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+        
+        .hands-layer { 
+            position: absolute; top: -160px; width: 900px; height: 350px; 
+            display: flex; justify-content: space-between; pointer-events: none; z-index: 5;
+        }
+        .hand-svg { width: 380px; height: 380px; }
+        .finger { fill: var(--skin); stroke: var(--skin-dark); stroke-width: 2; transition: all 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .finger-active { fill: var(--coral-red) !important; transform: translateY(15px); }
+
+        .keyboard-base { background: var(--kb-dark); padding: 25px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); position: relative; z-index: 1; }
+        .row { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
+        .k { 
+            width: 55px; height: 55px; background: white; border-radius: 12px; 
+            display: flex; justify-content: center; align-items: center; 
+            font-weight: 900; font-size: 1.2rem; color: var(--kb-dark);
+            box-shadow: 0 5px 0 #bdc3c7; transition: 0.1s;
+        }
+        .k.active { background: var(--accent-yellow) !important; transform: translateY(4px); box-shadow: 0 0px 0 #b45309; }
+
+        .btn-restart { 
+            background: var(--coral-red); color: white; border: none; padding: 18px 50px; 
+            border-radius: 15px; font-weight: 900; cursor: pointer; text-transform: uppercase; 
+            box-shadow: 0 6px 0 #d63031; font-size: 1.1rem;
+        }
+        .btn-restart:active { transform: translateY(4px); box-shadow: 0 2px 0 #d63031; }
+
+        /* Stats Overlay */
+        .overlay { position: absolute; inset: 0; background: rgba(30, 39, 46, 0.95); display: none; flex-direction: column; justify-content: center; align-items: center; color: white; border-radius: 25px; z-index: 100; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <div class="header">
+        <button class="tab active" id="tabL" onclick="app.setMode('lernen')">Lernen</button>
+        <button class="tab inactive" id="tabT" onclick="app.setMode('training')">Training</button>
+        <div style="margin-left:auto; color:white; font-weight:bold; letter-spacing: 1px;">TYPEMASTER ULTIMATE</div>
+    </div>
+
+    <div class="settings-bar" id="t-settings" style="display:none;">
+        <div class="control-box">🌍 
+            <select id="langSel" onchange="app.changeLang(this.value)">
+                <option value="de">Deutsch (QWERTZ)</option>
+                <option value="en">English (QWERTY)</option>
+                <option value="hu">Magyar (Ungarisch)</option>
+                <option value="fi">Suomi (Finnisch)</option>
+                <option value="fr">Français (AZERTY)</option>
+                <option value="es">Español</option>
+                <option value="it">Italiano</option>
+                <option value="pl">Polski</option>
+                <option value="tr">Türkçe</option>
+                <option value="ru">Русский</option>
+                <option value="nl">Nederlands</option>
+                <option value="pt">Português</option>
+                <option value="sv">Svenska</option>
+                <option value="da">Dansk</option>
+            </select>
+        </div>
+        <div class="control-box">⏱ <input type="number" id="t-min" value="1" min="1"> Min</div>
+        <div class="control-box">📏 <select id="t-len"></select></div>
+        <div class="control-box">✏️ <select id="t-corr"><option value="1">Korrektur erlaubt</option><option value="0">Gesperrt</option></select></div>
+        <button class="btn-restart" style="padding:10px 20px; font-size:0.8rem;" onclick="app.restart()">Reset</button>
+    </div>
+
+    <div class="main-content">
+        <div id="lernen-view">
+            <h1 style="margin:0; color:#444;">Tasten lernen</h1>
+            <div class="big-letter" id="targetChar">F</div>
+            <div class="prog-info">Fortschritt: <span id="progCount">0</span> / 20</div>
+            <button class="btn-restart" onclick="app.restart()">Neustart</button>
+        </div>
+
+        <div id="training-view">
+            <div style="width:100%; display:flex; justify-content:space-between; margin-bottom:10px; font-weight:bold;">
+                <span id="timerDisp">Zeit: 01:00</span>
+                <span id="countDisp">Zeichen: 0</span>
+            </div>
+            <div class="editor" id="editor" contenteditable="true" spellcheck="false"></div>
+            <div class="overlay" id="overlay">
+                <h1 style="color:var(--accent-yellow); font-size:3rem;">ERGEBNIS</h1>
+                <div id="finalStats" style="font-size:1.5rem; text-align:center; margin:20px;"></div>
+                <button class="btn-restart" onclick="app.restart()">Nochmal</button>
+            </div>
+        </div>
+
+        <div class="interaction-area">
+            <div class="hands-layer" id="handsLayer">
+                <svg viewBox="0 0 200 200" class="hand-svg">
+                    <path id="fL5" class="finger" d="M30,120 Q20,60 35,50 T45,120" />
+                    <path id="fL4" class="finger" d="M60,110 Q55,40 70,35 T80,110" />
+                    <path id="fL3" class="finger" d="M95,105 Q95,30 110,25 T120,105" />
+                    <path id="fL2" class="finger" d="M130,115 Q135,50 150,55 T145,120" />
+                    <path id="fL1" class="finger" d="M160,160 Q190,150 170,130 T140,150" />
+                    <path fill="var(--skin)" d="M40,120 Q100,180 160,140 L155,220 L45,220 Z" />
+                </svg>
+                <svg viewBox="0 0 200 200" class="hand-svg">
+                    <path id="fR1" class="finger" d="M40,160 Q10,150 30,130 T60,150" />
+                    <path id="fR2" class="finger" d="M70,115 Q65,50 50,55 T55,120" />
+                    <path id="fR3" class="finger" d="M105,105 Q105,30 90,25 T80,105" />
+                    <path id="fR4" class="finger" d="M140,110 Q145,40 130,35 T120,110" />
+                    <path id="fR5" class="finger" d="M170,120 Q180,60 165,50 T155,120" />
+                    <path fill="var(--skin)" d="M160,120 Q100,180 40,140 L45,220 L155,220 Z" />
+                </svg>
+            </div>
+            <div class="keyboard-base" id="kbGrid"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const app = {
+    mode: 'lernen', lang: 'de', target: 'F', prog: 0,
+    isRunning: false, timer: null, timeLeft: 0,
+    
+    // DIE GROSSE DATENBANK (Hier waren die Zeilen verloren gegangen)
+    db: {
+        de: { layout: "QWERTZ", keys: "ASDFJKLÖÄ", text: "Morgenstund hat Gold im Mund. Wer rastet, der rostet. Übung macht den Meister." },
+        en: { layout: "QWERTY", keys: "ASDFJKL;", text: "Practice makes perfect. The quick brown fox jumps over the lazy dog." },
+        hu: { layout: "QWERTZ", keys: "ASDFJKLÉÁ", text: "Ki korán kel, aranyat lel. A türelem rózsát terem." },
+        fi: { layout: "QWERTY", keys: "ASDFJKLÖÄ", text: "Aamun tunti, kullan kallis. Sopu sijaa antaa." },
+        fr: { layout: "AZERTY", keys: "QSDFJKLM", text: "Vouloir, c'est pouvoir. Petit à petit, l'oiseau fait son nid." },
+        es: { layout: "QWERTY", keys: "ASDFJKLÑ", text: "La práctica hace al maestro. No hay mal que por bien no venga." },
+        it: { layout: "QWERTY", keys: "ASDFJKLò", text: "La pratica rende perfetti. Non c'è fumo senza arrosto." },
+        pl: { layout: "QWERTY", keys: "ASDFJKLł", text: "Ćwiczenie czyni mistrza. Nie ma róży bez kolców." },
+        tr: { layout: "QWERTY-TR", keys: "ASDFJKLş", text: "İşleyen demir ışıldar. Bir elin nesi var, iki elin sesi var." },
+        ru: { layout: "CYRILLIC", keys: "ФЫВАОЛДЖ", text: "Ученье — свет, а неученье — тьма." },
+        nl: { layout: "QWERTY", keys: "ASDFJKL;", text: "Oefening baart kunst. De morgenstond heeft goud in de mond." },
+        pt: { layout: "QWERTY", keys: "ASDFJKLç", text: "A prática leva à perfeição. Mais vale tarde do que nunca." },
+        sv: { layout: "QWERTY", keys: "ASDFJKLö", text: "Övning ger färdighet. Morgonstund har guld i mund." },
+        da: { layout: "QWERTY", keys: "ASDFJKLæ", text: "Øvelse gør mester. Morgenstund har guld i mund." }
+    },
+
+    layouts: {
+        "QWERTZ": [["1","2","3","4","5","6","7","8","9","0","ß"],["Q","W","E","R","T","Z","U","I","O","P","Ü"],["A","S","D","F","G","H","J","K","L","Ö","Ä"],["Y","X","C","V","B","N","M",",",".","-"]],
+        "QWERTY": [["1","2","3","4","5","6","7","8","9","0","-"],["Q","W","E","R","T","Y","U","I","O","P","["],["A","S","D","F","G","H","J","K","L",";","'"],["Z","X","C","V","B","N","M",",",".","/"]],
+        "AZERTY": [["1","2","3","4","5","6","7","8","9","0",")"],["A","Z","E","R","T","Y","U","I","O","P","^"],["Q","S","D","F","G","H","J","K","L","M","ù"],["W","X","C","V","B","N",",",";",":","!"]],
+        "CYRILLIC": [["1","2","3","4","5","6","7","8","9","0","-"],["Й","Ц","У","К","Е","Н","Г","Ш","Щ","З","Х"],["Ф","Ы","В","А","П","Р","О","Л","Д","Ж","Э"],["Я","Ч","С","М","И","Т","Ь","Б","Ю","."]]
+    },
+
+    fMap: {
+        'A':'fL5','Q':'fL5','1':'fL5','S':'fL4','W':'fL4','2':'fL4','D':'fL3','E':'fL3','3':'fL3','F':'fL2','R':'fL2','4':'fL2','G':'fL2','T':'fL2','5':'fL2',
+        'H':'fR2','Y':'fR2','6':'fR2','J':'fR2','U':'fR2','7':'fR2','K':'fR3','I':'fR3','8':'fR3','L':'fR4','O':'fR4','9':'fR4','Ö':'fR5','P':'fR5','0':'fR5','Ä':'fR5',' ':'fL1'
+    },
+
+    init() {
+        const ls = document.getElementById('t-len');
+        for(let i=100; i<=2000; i+=100) ls.innerHTML += `<option value="${i}">${i} Zeichen</option>`;
+        this.renderKeyboard();
+        this.update();
+        window.addEventListener('keydown', (e) => this.handleKey(e));
+        document.getElementById('editor').addEventListener('input', () => this.handleTraining());
+    },
+
+    setMode(m) {
+        this.mode = m;
+        document.getElementById('lernen-view').style.display = m === 'lernen' ? 'flex' : 'none';
+        document.getElementById('training-view').style.display = m === 'training' ? 'block' : 'none';
+        document.getElementById('t-settings').style.display = m === 'training' ? 'flex' : 'none';
+        document.getElementById('handsLayer').style.display = m === 'lernen' ? 'flex' : 'none';
+        document.querySelectorAll('.tab').forEach(t => t.className = 'tab inactive');
+        document.getElementById(m === 'lernen' ? 'tabL' : 'tabT').className = 'tab active';
+        this.restart();
+    },
+
+    renderKeyboard() {
+        const grid = document.getElementById('kbGrid');
+        const layout = this.layouts[this.db[this.lang].layout] || this.layouts["QWERTZ"];
+        grid.innerHTML = layout.map(row => `
+            <div class="row">
+                ${row.map(k => `<div class="key k" id="k-${k}">${k}</div>`).join('')}
+            </div>
+        `).join('') + '<div class="row"><div class="key k" id="k- " style="width:350px">LEERTASTE</div></div>';
+    },
+
+    update() {
+        document.querySelectorAll('.k').forEach(k => k.classList.remove('active'));
+        document.querySelectorAll('.finger').forEach(f => f.classList.remove('finger-active'));
+        if(this.mode === 'lernen') {
+            const kEl = document.getElementById('k-' + this.target);
+            if(kEl) kEl.classList.add('active');
+            const fId = this.fMap[this.target] || 'fL2';
+            const fEl = document.getElementById(fId);
+            if(fEl) fEl.classList.add('finger-active');
+        }
+    },
+
+    handleKey(e) {
+        if(this.mode === 'lernen') {
+            const key = e.key.toUpperCase();
+            if(key === this.target) {
+                this.prog++;
+                document.getElementById('progCount').innerText = this.prog;
+                const set = this.db[this.lang].keys;
+                this.target = set[Math.floor(Math.random() * set.length)];
+                document.getElementById('targetChar').innerText = this.target;
+                this.update();
+            }
+        } else if(this.mode === 'training' && !this.isRunning && e.key.length === 1) {
+            this.startTimer();
+        }
+    },
+
+    startTimer() {
+        this.isRunning = true;
+        this.timeLeft = document.getElementById('t-min').value * 60;
+        this.timer = setInterval(() => {
+            this.timeLeft--;
+            const m = Math.floor(this.timeLeft / 60);
+            const s = this.timeLeft % 60;
+            document.getElementById('timerDisp').innerText = `Zeit: ${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+            if(this.timeLeft <= 0) this.finish();
+        }, 1000);
+    },
+
+    handleTraining() {
+        const val = document.getElementById('editor').innerText;
+        document.getElementById('countDisp').innerText = `Zeichen: ${val.length}`;
+        if(val.length >= document.getElementById('t-len').value) this.finish();
+    },
+
+    finish() {
+        clearInterval(this.timer);
+        this.isRunning = false;
+        const text = document.getElementById('editor').innerText;
+        const wpm = Math.round((text.length / 5) / (document.getElementById('t-min').value));
+        document.getElementById('finalStats').innerHTML = `Geschwindigkeit: <b>${wpm} WPM</b><br>Getippte Zeichen: ${text.length}`;
+        document.getElementById('overlay').style.display = 'flex';
+    },
+
+    restart() {
+        clearInterval(this.timer);
+        this.isRunning = false;
+        this.prog = 0;
+        document.getElementById('progCount').innerText = "0";
+        document.getElementById('editor').innerText = "";
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('timerDisp').innerText = "Zeit: --:--";
+        this.renderKeyboard();
+        this.update();
+    },
+
+    changeLang(l) { this.lang = l; this.restart(); }
+};
+
+app.init();
+</script>
+</body>
+</html>
